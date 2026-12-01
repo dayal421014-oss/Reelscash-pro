@@ -15,31 +15,32 @@ jobs:
       - name: Install Java 17 & Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y openjdk-17-jdk unzip wget git
+          sudo apt-get install -y openjdk-17-jdk unzip
 
       - name: Clone Flutter SDK Stable
         run: |
-          git clone https://github.com/flutter/flutter.git -b stable --depth 1 ~/flutter
-          echo "$HOME/flutter/bin" >> $GITHUB_PATH
+          git clone https://github.com/flutter/flutter.git -b stable --depth 1 /home/runner/flutter
+          echo "/home/runner/flutter/bin" >> $GITHUB_PATH
 
       - name: Prepare Android Project
         run: |
-          flutter create --org com.reelscash --project-name pro --platforms android .
+          export PATH="/home/runner/flutter/bin:$PATH"
+          flutter create --org com.reelscash.pro .
+          git checkout HEAD -- pubspec.yaml lib/main.dart
           mkdir -p android/app
           if [ -f "google-services (1).json" ]; then
             cp "google-services (1).json" android/app/google-services.json
           elif [ -f "google-services.json" ]; then
             cp google-services.json android/app/google-services.json
           fi
-
           touch android/gradle.properties
           grep -q "android.useAndroidX=true" android/gradle.properties || echo "android.useAndroidX=true" >> android/gradle.properties
           grep -q "android.enableJetifier=true" android/gradle.properties || echo "android.enableJetifier=true" >> android/gradle.properties
-
           flutter pub get
 
       - name: Build APK and AAB
         run: |
+          export PATH="/home/runner/flutter/bin:$PATH"
           flutter build apk --release
           flutter build appbundle --release
 
