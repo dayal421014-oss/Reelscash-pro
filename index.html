@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ReelsCash Pro — Zero-Loss Watch & Earn App + Owner Profit Control Room</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: { 950: '#060911', 900: '#090d16', 850: '#0e1422', 800: '#131b2e', 700: '#1b2640' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+
+    input[type="range"].control-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].control-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #064e3b;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+      cursor: pointer;
+    }
+    input[type="range"].control-slider.gold-slider::-webkit-slider-thumb {
+      background: #f59e0b;
+      border-color: #78350f;
+    }
+    input[type="range"].control-slider.indigo-slider::-webkit-slider-thumb {
+      background: #818cf8;
+      border-color: #312e81;
+    }
+
+    @keyframes goldenPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8), 0 12px 28px -4px rgba(245, 158, 11, 0.6); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(251, 191, 36, 0), 0 16px 34px -4px rgba(245, 158, 11, 0.85); }
+    }
+    .btn-claim-pulse { animation: goldenPulse 1.5s infinite ease-in-out; }
+
+    @keyframes coinPopFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.75) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx, 30px), var(--dy, -190px)) scale(1.3) rotate(420deg); }
+    }
+    .coin-pop-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: coinPopFly 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d16] text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <div id="toastStack" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
+
+  <!-- TOP STUDIO HEADER -->
+  <header class="sticky top-0 z-40 bg-[#090d16]/90 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center text-[#090d16] font-black shadow-lg shadow-emerald-500/20 shrink-0">
+          ₹
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-black tracking-tight text-white">ReelsCash Pro</h1>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Real Videos + PhonePe QR
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">User Watch &amp; Earn App + Owner Profit &amp; Live Support Control Room</p>
+        </div>
+      </div>
+
+      <!-- Mobile Switcher -->
+      <div class="flex lg:hidden items-center bg-[#060911] p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
+        <button id="mobSwitchUser" onclick="setMobileView('user')"
+          class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md">
+          <span>User App</span>
+          <span id="mobUserUnreadBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular-nums">1</span>
+        </button>
+        <button id="mobSwitchOwner" onclick="setMobileView('owner')"
+          class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+          <span>Admin Control</span>
+          <span id="mobAdminUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular-nums">0</span>
+        </button>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-2">
+        <button id="sfxToggleBtn" onclick="toggleAudioSfx()"
+          class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-300 flex items-center gap-2 transition">
+          <span id="sfxDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="sfxLabel">Sound: ON</span>
+        </button>
+        <button onclick="resetFullDemo()"
+          class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div class="flex flex-col lg:flex-row gap-6 lg:gap-7 items-start">
+
+      <!-- ===================================================================== -->
+      <!-- 1. USER APP (LEFT 420PX SMARTPHONE FRAME)                            -->
+      <!-- ===================================================================== -->
+      <section id="userAppColumn" class="w-full lg:w-[420px] lg:shrink-0 flex flex-col items-center">
+        <div class="w-full max-w-[420px] bg-[#0b101d] rounded-[2.4rem] border-[5px] border-slate-800/90 shadow-[0_28px_80px_-15px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col relative"
+             style="height: 810px; max-height: calc(100vh - 104px); min-height: 640px;">
+
+          <!-- Status Bar -->
+          <div class="bg-[#060911] px-6 pt-2 pb-1 flex items-center justify-between text-[10px] font-semibold text-slate-400 select-none shrink-0">
+            <span id="statusClock">11:13</span>
+            <div class="w-24 h-3.5 bg-black rounded-full border border-slate-800 flex items-center justify-end px-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span class="text-emerald-400 font-bold">100%</span>
+            </div>
+          </div>
+
+          <!-- Top Header -->
+          <div class="bg-[#0d1323]/95 backdrop-blur-md px-3.5 py-2.5 border-b border-slate-800/80 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-[#090d16] font-black text-xs shadow shrink-0">₹</div>
+              <span class="font-black text-sm text-white tracking-tight truncate">ReelsCash Pro</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="switchAppTab('wallet')"
+                class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500/20 to-yellow-500/10 border border-amber-400/50 rounded-full pl-2.5 pr-1.5 py-1 hover:brightness-110 transition">
+                <span id="topCoinCount" class="text-[11px] font-black text-amber-300 tabular-nums">32,500 Coins</span>
+                <span id="topInrBadge" class="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded-full tabular-nums">
+                  ₹65.00
+                </span>
+              </button>
+
+              <button onclick="switchAppTab('support')" title="Live Help Chat"
+                class="relative w-8 h-8 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 flex items-center justify-center transition active:scale-95">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span id="headerChatUnreadDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#0d1323] animate-pulse"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- BODY -->
+          <div class="flex-1 overflow-y-auto relative bg-[#090d16]">
+
+            <!-- TAB 1: WATCH (REAL HTML5 VIDEO PLAYER) -->
+            <div id="appTabWatch" class="h-full flex flex-col">
+              <div class="bg-[#0d1323] border-b border-slate-800/80 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-300">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>Today: <strong id="watchDailyEarnedText" class="text-amber-300 tabular-nums">0</strong> / <span id="watchDailyCapText" class="tabular-nums">5,000</span> Coins</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="toggleVideoMute(event)" id="muteBtn"
+                    class="px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200">
+                    🔊 Unmute
+                  </button>
+                  <button onclick="toggleTimerMode(event)"
+                    class="px-2.5 py-1 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-[10px] font-extrabold text-indigo-200 transition">
+                    <span id="timerModeBtnLabel">⚡ 8s Fast Demo</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Real Video Player Stage -->
+              <div id="reelsStage" class="relative flex-1 w-full bg-black overflow-hidden select-none cursor-pointer flex items-center justify-center">
+                <video id="reelVideoPlayer"
+                  class="w-full h-full object-cover"
+                  playsinline
+                  autoplay
+                  muted
+                  loop
+                  preload="auto">
+                </video>
+
+                <!-- Video Buffering Spinner -->
+                <div id="videoBufferingOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-black/60 z-10 pointer-events-none">
+                  <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+                  <span class="text-[11px] font-bold text-amber-300 mt-2">Loading HD Video...</span>
+                </div>
+
+                <!-- Top Overlays -->
+                <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-20 pointer-events-none">
+                  <div class="flex flex-col gap-1.5 pointer-events-auto">
+                    <span id="reelCategoryTag"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[10px] font-extrabold text-amber-300 w-fit">
+                      Viral Tech Hack
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 backdrop-blur-md border border-emerald-400/35 text-[9px] font-bold text-emerald-300 w-fit">
+                      Real Video • 100% Verified
+                    </span>
+                  </div>
+
+                  <!-- Countdown Ring -->
+                  <div class="relative w-16 h-16 rounded-full bg-black/80 backdrop-blur-md border border-amber-400/40 flex items-center justify-center shadow-2xl pointer-events-auto">
+                    <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                      <circle cx="28" cy="28" r="23" stroke="rgba(255,255,255,0.14)" stroke-width="4" fill="none" />
+                      <circle id="ringProgressCircle" cx="28" cy="28" r="23" stroke="#fbbf24" stroke-width="4" fill="none"
+                        stroke-dasharray="144.51" stroke-dashoffset="144.51" stroke-linecap="round" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center leading-none">
+                      <span id="ringCoinsPreview" class="text-[9px] font-black text-amber-300">+250</span>
+                      <span class="text-[7px] font-bold text-amber-200/80 uppercase">Coins</span>
+                      <span id="ringSecondsLabel" class="text-[10px] font-extrabold text-white mt-0.5 tabular-nums">8s</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Paused Badge -->
+                <div id="pausedCenterBadge" class="hidden absolute inset-0 flex items-center justify-center bg-black/45 z-10 pointer-events-none">
+                  <div class="px-4 py-2 rounded-full bg-black/85 border border-white/20 text-xs font-extrabold text-white">
+                    Paused • Tap Video to Play
+                  </div>
+                </div>
+
+                <!-- Claim Coins Button -->
+                <div id="claimRewardBox" class="hidden absolute inset-x-4 bottom-24 z-30 flex justify-center">
+                  <button id="claimCoinsBtn" onclick="handleClaimVideoCoins(event)"
+                    class="btn-claim-pulse w-full max-w-[275px] py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-[#090d16] font-black text-sm flex items-center justify-center gap-2 shadow-2xl border-2 border-yellow-100 cursor-pointer">
+                    <span id="claimCoinsBtnLabel">Claim +250 Coins</span>
+                  </button>
+                </div>
+
+                <!-- Bottom Video Info -->
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-10 pb-3 px-3.5 flex items-end justify-between gap-2 z-20 pointer-events-none">
+                  <div class="flex-1 min-w-0 pointer-events-auto">
+                    <div class="flex items-center gap-1.5 mb-0.5">
+                      <span id="reelCreatorText" class="text-xs font-extrabold text-white truncate">@TechWizardIN</span>
+                      <span class="text-[9px] px-1.5 py-0.2 rounded bg-indigo-500/35 text-indigo-200 font-bold">Reel #<span id="reelIndexNum">1</span></span>
+                    </div>
+                    <h2 id="reelTitleText" class="text-xs sm:text-sm font-bold text-slate-100 leading-snug line-clamp-2">
+                      Nature Bee HD Clip — Watch &amp; Earn
+                    </h2>
+                  </div>
+
+                  <div class="flex flex-col items-center gap-1.5 pointer-events-auto shrink-0">
+                    <button onclick="switchReel(-1, event)" title="Previous Video"
+                      class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 flex items-center justify-center text-white text-xs font-black transition active:scale-90">
+                      ▲
+                    </button>
+                    <button onclick="switchReel(1, event)" title="Next Video"
+                      class="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#090d16] font-black flex items-center justify-center text-xs shadow-lg shadow-emerald-500/30 transition active:scale-90">
+                      ▼
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Spin Bar -->
+              <div class="bg-gradient-to-r from-indigo-950 via-violet-950 to-[#0d1323] border-t border-indigo-500/35 px-3.5 py-2 flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-extrabold text-white truncate">🎡 Watch 2 Videos = 1 Free Lucky Spin!</p>
+                  <p id="watchSpinProgressText" class="text-[10px] text-indigo-300 truncate">
+                    1 Free Spin Ready • Progress: 0/2 toward next spin
+                  </p>
+                </div>
+                <button onclick="switchAppTab('rewards')"
+                  class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#090d16] font-black text-[11px] shrink-0 transition active:scale-95">
+                  Spin (<span id="watchSpinCountBadge">1</span>)
+                </button>
+              </div>
+            </div>
+
+            <!-- TAB 2: REWARDS + PHONEPE QR VIP UPGRADE -->
+            <div id="appTabRewards" class="hidden p-3.5 space-y-3.5">
+              <!-- 7-Day Streak -->
+              <div class="rounded-2xl bg-[#0e1422] border border-slate-800 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="text-xs font-black text-white">🔥 7-Day Daily Check-In Streak</h2>
+                    <p class="text-[10px] text-slate-400">Check in daily to unlock the Day 7 Mega Box!</p>
+                  </div>
+                  <span id="streakDayPill" class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 font-extrabold text-[10px]">
+                    3 Day Streak
+                  </span>
+                </div>
+                <div id="streakGridContainer" class="grid grid-cols-4 gap-1.5"></div>
+                <button id="claimStreakBtn" onclick="claimTodayStreak()"
+                  class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-[#090d16] font-black text-xs shadow-lg shadow-amber-500/20 transition active:scale-95">
+                  Claim Today's Streak (+500 Coins)
+                </button>
+              </div>
+
+              <!-- Lucky Spin Wheel -->
+              <div class="rounded-2xl bg-gradient-to-b from-indigo-950/80 to-[#0e1422] border border-indigo-500/35 p-3.5 flex flex-col items-center text-center space-y-2.5">
+                <div class="w-full flex items-center justify-between">
+                  <span class="text-xs font-black text-white">🎡 Lucky Coin Spin Wheel</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold text-[10px]">
+                    Available Spins: <span id="rewardsAvailableSpins">1</span>
+                  </span>
+                </div>
+
+                <div class="relative w-48 h-48 flex items-center justify-center my-1">
+                  <div class="absolute -top-2 z-20 drop-shadow-md">
+                    <svg width="24" height="24" viewBox="0 0 24 24">
+                      <polygon points="12,22 2,3 22,3" fill="#fbbf24" stroke="#ffffff" stroke-width="2" />
+                    </svg>
+                  </div>
+                  <div id="wheelRotorEl" class="w-44 h-44 rounded-full border-4 border-amber-400 shado
